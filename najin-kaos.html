@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="sl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="color-scheme" content="light">
+<title>Najin kaos</title>
+<link rel="stylesheet" href="./kaos_style.css">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://use.typekit.net/ewv4hfx.css">
+<style>
+html,body{height:100%;margin:0;overflow:hidden;background:#151515;color:#fff}
+.top{position:fixed;top:.8rem;left:0;right:0;display:flex;justify-content:center;z-index:50;padding:0 .5rem}
+.top .nav-links{flex-wrap:wrap;justify-content:center}
+.top .nav-links a{padding:0 .9rem;line-height:2rem;cursor:pointer}
+#stage{position:fixed;top:4rem;left:0;right:0;bottom:0;overflow:hidden}
+.note{position:absolute;color:#222;padding:.7rem .6rem .5rem;box-shadow:3px 6px 14px rgba(0,0,0,.55);border-radius:2px 2px 16px 2px;transform:rotate(var(--r));display:flex;align-items:center;justify-content:center;text-align:center;font-weight:600;line-height:1.2;overflow:hidden;cursor:grab;touch-action:none;user-select:none;animation:pop .45s cubic-bezier(.2,1.6,.4,1) both;animation-delay:var(--d);transition:transform .15s,box-shadow .15s}
+.note:hover{transform:rotate(0) scale(1.1);box-shadow:6px 12px 24px rgba(0,0,0,.6)}
+.note.drag{cursor:grabbing;transform:rotate(0) scale(1.14)}
+.note .x{position:absolute;top:0;right:.25rem;border:0;background:none;color:#222;opacity:.3;font-size:1.2rem;line-height:1;cursor:pointer}
+.note:hover .x{opacity:.9}
+@keyframes pop{from{opacity:0;transform:scale(.2) rotate(calc(var(--r) * 6)) translateY(-40px)}to{opacity:1}}
+.empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:.5}
+.fab{position:fixed;bottom:1.2rem;z-index:40;padding:.8rem 1.6rem}
+#rndBtn{right:1.2rem}
+#addBtn{left:1.2rem}
+#addBar{position:fixed;left:1.2rem;bottom:4.6rem;z-index:40;display:none;gap:.5rem;background:#222;padding:.6rem;border-radius:50px;max-width:calc(100vw - 2.4rem)}
+#addBar.open{display:flex}
+#addBar input{border:0;border-radius:50px;padding:.45rem .9rem;min-width:0;width:min(280px,55vw);color:#222}
+.overlay{position:fixed;inset:0;background:rgba(10,10,10,.92);z-index:100;display:none;align-items:center;justify-content:center;flex-direction:column;gap:1rem;padding:1rem}
+.overlay.open{display:flex}
+.pair{display:flex;gap:1.5rem;justify-content:center;width:100%}
+.pair .note{position:relative;width:min(300px,42vw);height:min(230px,32vh);font-size:clamp(1rem,3.2vw,1.5rem);animation-delay:0s}
+.row{display:flex;gap:.6rem;flex-wrap:wrap;justify-content:center}
+.row .btn{padding:.55rem 1.3rem}
+.sbwrap{max-height:100%;overflow:auto;padding:.5rem}
+.sb{display:grid;grid-template-columns:auto 1fr 1fr;gap:.45rem .6rem;align-items:center;width:min(520px,94vw)}
+.sb>div{background:#222;border-radius:14px;padding:.4rem .6rem;display:flex;align-items:center;justify-content:center;gap:.4rem;min-height:2.8rem}
+.sb .h{background:none;font-weight:700;font-size:1.1rem}
+.sb .g{justify-content:flex-start;font-weight:600}
+.sb .g button{background:none;border:0;color:#fff;opacity:.3;cursor:pointer}
+.sb .w .n{color:#7ec449}
+.n{font-size:1.6rem;font-weight:700;min-width:2ch;text-align:center}
+.pm{background:#333;color:#fff;border:0;width:1.9rem;height:1.9rem;border-radius:50%;font-size:1.1rem;cursor:pointer;flex:none}
+.pm:hover{background:#71B340}
+.newg{display:flex;gap:.5rem;justify-content:center;margin-top:.8rem}
+.newg input{border:0;border-radius:50px;padding:.4rem .9rem;width:200px;color:#222}
+.newg .btn{padding:.4rem 1.1rem}
+.face{position:fixed;bottom:1rem;z-index:30;text-align:center;font-weight:700}
+.face img{width:min(24vmin,210px);height:auto;display:block;transition:transform .3s}
+.face.win img{animation:bounce 1s ease-in-out infinite}
+.face span{display:block;font-size:.9rem;opacity:.8}
+#faceL{left:1rem}#faceR{right:1rem}
+@keyframes bounce{50%{transform:translateY(-14px) rotate(3deg)}}
+@media(max-width:576px){.top .nav-links a{padding:0 .5rem;font-size:.85rem}.top .nav-links{padding:.3rem .6rem}#stage{top:5.5rem}}
+</style>
+</head>
+<body>
+<div class="top"><div class="nav-links" id="menu"></div></div>
+<div id="stage"></div>
+
+<button class="btn fab" id="addBtn" aria-label="Nov listek">＋</button>
+<div id="addBar"><input id="newText" placeholder="Nova ideja …" maxlength="80"><button class="btn" id="addOk">Dodaj</button></div>
+<button class="btn fab" id="rndBtn">🎲 Naključno</button>
+
+<div class="overlay" id="rnd">
+  <div class="pair" id="pair"></div>
+  <div class="row" id="rndActions"></div>
+</div>
+
+<script>
+/* ── KATEGORIJE (ključ: ime v meniju). Barve listkov so pestre, ne glede na kategorijo ── */
+const CATS = { vsakdan:'VsakDan', izleti:'Izleti', projekti:'Projekti', enkrat:'Enkrat' };
+
+/* ── SLIKE: zamenjaj poti z lastnimi slikami (png/jpg/webp/svg). "zmaga" = ima krono in je vesel/a ── */
+const PHOTOS = [
+  { name:'Nuša', normal:'img/nusa.svg', win:'img/nusa_zmaga.svg' },
+  { name:'Blaž', normal:'img/blaz.svg', win:'img/blaz_zmaga.svg' }
+];
+
+/* ── PRIVZETE IDEJE (samo ob prvem odprtju): ['kategorija', 'besedilo'] ── */
+const DEFAULT_IDEAS = [
+  ['vsakdan','Kitara skupaj'],['vsakdan','Bob Ross večer'],['vsakdan','Topla čokolada, cozy večer'],['vsakdan','Pizza doma'],
+  ['vsakdan','Družabne igre in DnD'],['vsakdan','Terraria'],['vsakdan','Split Fiction'],['vsakdan','God of War'],
+  ['vsakdan','League of Legends'],['vsakdan','Biljard'],['vsakdan','Bowling'],['vsakdan','Kino'],['vsakdan','Pikado'],
+  ['vsakdan','Tenis'],['vsakdan','Lego'],['vsakdan','Breaking Bad'],['vsakdan','Black Hawk Down'],['vsakdan','Odiseja'],
+  ['vsakdan','Horror igra ponoči'],['vsakdan','Harry Potter binge'],['vsakdan','Palačinke'],['vsakdan','Cinnamon rolls'],
+  ['vsakdan','Krancanje piškotov'],['vsakdan','Glina'],['vsakdan','Nakit iz black magic claya'],['vsakdan','Sushi all you can eat'],
+  ['vsakdan','Korean BBQ'],['vsakdan','Fast food, fancy oblečena'],['vsakdan','Fake videospot'],['vsakdan','Stop motion'],
+  ['vsakdan','Fitnes skupaj'],['vsakdan','Piknik in judgat ljudi'],['vsakdan','Thrift outfits + shoot'],
+  ['vsakdan','Tematski photoshoot'],['vsakdan','Slikat v naravi'],['vsakdan','Escape room'],['vsakdan','Yassify skateboard'],
+  ['izleti','Kampiranje'],['izleti','Ribarjenje'],['izleti','Dolomiti'],['izleti','Na Triglav'],['izleti','Pohod ob žici'],
+  ['izleti','Bivak v hosti'],['izleti','Zimski hike po snegu'],['izleti','Ferate in plezanje'],['izleti','Snowboardanje'],
+  ['izleti','Rafting na Soči'],['izleti','Akvarij in risanje ribic'],['izleti','Budimpešta'],['izleti','Večdnevni hike'],
+  ['projekti','Website za Šrilanko'],['projekti','Potovat na Šrilanko'],['projekti','Kitajska in Tajska'],['projekti','Zgradit kamper'],
+  ['projekti','Norveška s kamperjem'],['projekti','Islandija (september)'],['projekti','Japonska'],['projekti','Egipt'],
+  ['projekti','Patagonija'],['projekti','Narest strip'],['projekti','Knjiga z ilustracijami'],['projekti','Film, najraje horror'],
+  ['projekti','Razvit film v kopalnici'],['projekti','Svoje pohištvo'],['projekti','Plesni tečaj'],
+  ['enkrat','Bungee / skok iz aviona'],['enkrat','Jahanje konja'],['enkrat','Strelišče'],['enkrat','Astrofotografija: Geminidi'],
+  ['enkrat','Flash flood na Kitajskem'],['enkrat','Hokejska tekma'],['enkrat','Veselica v tuji državi']
+];
+const DEFAULT_GAMES = [{name:'Biljard',s:[1,1]},{name:'Mortal Kombat',s:[0,1]},{name:'Bowling',s:[1,-1]}];
+
+/* ── Stanje (shranjeno v brskalniku) ── */
+const KEY = 'najin-kaos-v2', COLORS = ['#fff3a3','#b8e6a1','#ffc2d9','#bfe0ff','#ffd8a8'];
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+let state; try { state = JSON.parse(localStorage.getItem(KEY)); } catch(e) {}
+if (!state || !state.ideas) state = { ideas: DEFAULT_IDEAS.map(([cat,text]) => ({id:uid(),cat,text})), games: DEFAULT_GAMES };
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e) {} };
+const $ = id => document.getElementById(id);
+const stage = $('stage');
+let view = 'vsakdan', pos = {}, z = 10;
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const hash = s => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 9973, 7);
+const btn = (text, cls, fn) => { const b = document.createElement('button'); b.className = cls; b.textContent = text; b.onclick = fn; return b; };
+
+/* ── Meni ── */
+function renderMenu() {
+  const m = $('menu'); m.innerHTML = '';
+  [...Object.entries(CATS), ['tekmovanje','Tekmovanje']].forEach(([k,label]) => {
+    const a = document.createElement('a'); a.textContent = label; if (k === view) a.className = 'active';
+    a.onclick = () => { view = k; closeAll(); render(); };
+    m.appendChild(a);
+  });
+}
+function closeAll() { $('rnd').classList.remove('open'); $('addBar').classList.remove('open'); }
+
+/* ── Listki ── */
+function makeNote(idea, size, del) {
+  const n = document.createElement('div'); n.className = 'note';
+  const h = hash(idea.id);
+  n.style.background = COLORS[h % COLORS.length];
+  n.style.setProperty('--r', ((h % 13) - 6) * .9 + 'deg');
+  n.style.setProperty('--d', (h % 50) * 9 + 'ms');
+  if (size) { n.style.width = size.w + 'px'; n.style.height = size.h + 'px'; n.style.fontSize = Math.max(11, Math.min(19, size.w * .105)) + 'px'; }
+  const p = document.createElement('span'); p.textContent = idea.text; n.appendChild(p);
+  if (del) {
+    const x = document.createElement('button'); x.className = 'x'; x.textContent = '×'; x.title = 'Odstrani';
+    x.onclick = e => { e.stopPropagation(); if (confirm('Odstranim „' + idea.text + '“?')) removeIdea(idea.id); };
+    n.appendChild(x);
+  }
+  return n;
+}
+function removeIdea(id) { state.ideas = state.ideas.filter(i => i.id !== id); delete pos[id]; save(); render(); }
+
+function drag(n, id) {
+  n.addEventListener('pointerdown', e => {
+    if (e.target.closest('.x')) return;
+    const sx = e.clientX, sy = e.clientY, ox = n.offsetLeft, oy = n.offsetTop;
+    n.setPointerCapture(e.pointerId); n.style.zIndex = ++z; n.classList.add('drag');
+    const mv = ev => {
+      n.style.left = Math.max(0, Math.min(stage.clientWidth - n.offsetWidth, ox + ev.clientX - sx)) + 'px';
+      n.style.top = Math.max(0, Math.min(stage.clientHeight - n.offsetHeight, oy + ev.clientY - sy)) + 'px';
+    };
+    const up = () => {
+      n.removeEventListener('pointermove', mv); n.removeEventListener('pointerup', up); n.removeEventListener('pointercancel', up);
+      n.classList.remove('drag'); pos[id] = { x: n.offsetLeft, y: n.offsetTop };
+    };
+    n.addEventListener('pointermove', mv); n.addEventListener('pointerup', up); n.addEventListener('pointercancel', up);
+  });
+}
+
+function renderNotes() {
+  const list = state.ideas.filter(i => i.cat === view), N = list.length;
+  if (!N) { stage.innerHTML = '<p class="empty">Ni listkov. Dodaj enega s ＋</p>'; return; }
+  const W = stage.clientWidth, H = stage.clientHeight;
+  const cols = Math.max(1, Math.ceil(Math.sqrt(N * W / H))), rows = Math.ceil(N / cols);
+  const cw = W / cols, ch = H / rows;
+  const size = { w: Math.max(84, Math.min(200, cw * 1.12)) };
+  size.h = Math.max(66, Math.min(ch * 1.12, size.w * .85));
+  const cells = shuffle([...Array(cols * rows).keys()]);
+  list.forEach((idea, i) => {
+    if (!pos[idea.id]) {
+      const c = cells[i] % cols, r = (cells[i] / cols) | 0;
+      const x = c * cw + (cw - size.w) / 2 + (Math.random() - .5) * cw * .35;
+      const y = r * ch + (ch - size.h) / 2 + (Math.random() - .5) * ch * .35;
+      pos[idea.id] = { x: Math.max(0, Math.min(W - size.w, x)), y: Math.max(0, Math.min(H - size.h, y)) };
+    }
+    const n = makeNote(idea, size, true);
+    n.style.left = pos[idea.id].x + 'px'; n.style.top = pos[idea.id].y + 'px';
+    drag(n, idea.id); stage.appendChild(n);
+  });
+}
+
+/* ── Dodajanje ── */
+$('addBtn').onclick = () => { $('addBar').classList.toggle('open'); $('newText').focus(); };
+$('addOk').onclick = () => {
+  const text = $('newText').value.trim(); if (!text) return;
+  state.ideas.push({ id: uid(), cat: view, text }); $('newText').value = ''; save(); render();
+};
+$('newText').addEventListener('keydown', e => { if (e.key === 'Enter') $('addOk').click(); });
+
+/* ── Naključno (glede na izbrano kategorijo) ── */
+$('rndBtn').onclick = () => { $('rnd').classList.add('open'); draw(); };
+function draw() {
+  const pool = state.ideas.filter(i => i.cat === view), pair = $('pair'), act = $('rndActions');
+  pair.innerHTML = ''; act.innerHTML = '';
+  if (!pool.length) { pair.textContent = 'V tej kategoriji ni več listkov.'; act.appendChild(btn('Zapri', 'btn', closeAll)); return; }
+  shuffle([...pool]).slice(0, 2).forEach(idea => {
+    const n = makeNote(idea, null, false); n.style.cursor = 'pointer';
+    n.onclick = () => choose(idea); pair.appendChild(n);
+  });
+  act.append(btn('🎲 Še enkrat', 'btn', draw), btn('Zapri', 'btn', closeAll));
+}
+function choose(idea) {
+  const pair = $('pair'), act = $('rndActions'); pair.innerHTML = ''; act.innerHTML = '';
+  const n = makeNote(idea, null, false); n.style.width = 'min(340px,80vw)'; n.style.height = 'min(260px,36vh)'; n.style.fontSize = '1.8rem'; pair.appendChild(n);
+  act.append(
+    btn('✓ Odstrani s seznama', 'btn', () => { removeIdea(idea.id); closeAll(); }),
+    btn('Pusti na seznamu', 'btn', closeAll),
+    btn('← Nazaj', 'btn', draw)
+  );
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeAll(); });
+
+/* ── Tekmovanje ── */
+function renderScore() {
+  const games = state.games, tot = [0, 1].map(p => games.reduce((a, g) => a + g.s[p], 0));
+  const lead = tot[0] > tot[1] ? 0 : tot[1] > tot[0] ? 1 : -1;
+  stage.innerHTML = '';
+  const wrap = document.createElement('div'); wrap.className = 'sbwrap';
+  wrap.style.cssText = 'position:absolute;left:50%;top:0;transform:translateX(-50%);max-height:calc(100% - min(24vmin,210px) - 3rem)';
+  const sb = document.createElement('div'); sb.className = 'sb';
+  const cell = (cls, content) => { const d = document.createElement('div'); d.className = cls; if (content instanceof Node) d.appendChild(content); else d.textContent = content; sb.appendChild(d); return d; };
+  cell('h', ''); cell('h', PHOTOS[0].name); cell('h', PHOTOS[1].name);
+  games.forEach((g, gi) => {
+    const gc = cell('g', g.name);
+    gc.appendChild(btn('×', '', () => { if (confirm('Odstranim „' + g.name + '“?')) { games.splice(gi, 1); save(); renderScore(); } }));
+    [0, 1].forEach(p => {
+      const d = cell(g.s[p] === Math.max(...g.s) && g.s[0] !== g.s[1] ? 'w' : '', '');
+      const n = document.createElement('span'); n.className = 'n'; n.textContent = g.s[p];
+      d.append(btn('−', 'pm', () => { g.s[p]--; save(); renderScore(); }), n, btn('+', 'pm', () => { g.s[p]++; save(); renderScore(); }));
+    });
+  });
+  cell('g', 'Skupaj');
+  [0, 1].forEach(p => { const n = document.createElement('span'); n.className = 'n'; n.textContent = tot[p]; cell(lead === p ? 'w' : '', n); });
+  wrap.appendChild(sb);
+  const ng = document.createElement('div'); ng.className = 'newg';
+  const inp = document.createElement('input'); inp.placeholder = 'Nova igra …'; inp.maxLength = 30;
+  const add = btn('＋', 'btn', () => { const v = inp.value.trim(); if (!v) return; games.push({ name: v, s: [0, 0] }); save(); renderScore(); });
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') add.click(); });
+  ng.append(inp, add); wrap.appendChild(ng); stage.appendChild(wrap);
+  [['faceL', 0], ['faceR', 1]].forEach(([id, p]) => {
+    const f = document.createElement('div'); f.id = id; f.className = 'face' + (lead === p ? ' win' : '');
+    const img = document.createElement('img'); img.src = lead === p ? PHOTOS[p].win : PHOTOS[p].normal; img.alt = PHOTOS[p].name;
+    f.appendChild(img); stage.appendChild(f);
+  });
+}
+
+function render() {
+  renderMenu();
+  const sc = view === 'tekmovanje';
+  $('rndBtn').style.display = $('addBtn').style.display = sc ? 'none' : '';
+  stage.innerHTML = '';
+  if (sc) renderScore(); else renderNotes();
+}
+let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { pos = {}; render(); }, 200); });
+render();
+</script>
+</body>
+</html>
